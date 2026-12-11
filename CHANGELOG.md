@@ -6,6 +6,7 @@
 ### Fix
 
 * An EC or OKP JWK member of a fixed size, "x", "y" and "d", is held to that size once it is decoded. Its length was checked in base64url characters only, and the decoder stops at the first "=" wherever it is, so a value of the right length that carries a "=" before its end decoded to fewer octets than the member holds, or to none: an OKP "d" that begins with one was read as absent and the key imported as a public one, and an EC "d" cut short by one imported as a private key with a different value ([c4a1e51d2bee5d25c5def975e62b4b025c09b43e](https://github.com/cisco/cjose/commit/c4a1e51d2bee5d25c5def975e62b4b025c09b43e))
+* A JWE can be decrypted after it was exported. cjose_jwe_export and cjose_jwe_export_json freed the raw parts of the JWE and kept their lengths, and a decryption of that JWE afterwards read them: it crashed on a null pointer for every algorithm, except that Direct Encryption and ECDH-ES with AES GCM failed with CJOSE_ERR_CRYPTO on OpenSSL 3. Three calls report CJOSE_ERR_INVALID_ARG where they dereferenced a null pointer: cjose_jwe_export_json without a JWE, an encryption with AES CBC of a null plaintext with a length that is not zero, and cjose_jws_get_plaintext without a place for the length ([6930cf00f3a684c32b5a90abca807cfda62e44ff](https://github.com/cisco/cjose/commit/6930cf00f3a684c32b5a90abca807cfda62e44ff))
 
 ### Compatibility
 
